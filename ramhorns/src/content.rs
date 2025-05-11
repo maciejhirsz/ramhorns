@@ -182,6 +182,71 @@ impl Content for str {
     fn render_unescaped<E: Encoder>(&self, encoder: &mut E) -> Result<(), E::Error> {
         encoder.write_unescaped(self)
     }
+
+    /// Supports implicit iterator (`{{.}}`) to render the string inside a section
+    #[inline]
+    fn render_field_escaped<E: Encoder>(
+        &self,
+        _hash: u64,
+        name: &str,
+        encoder: &mut E,
+    ) -> Result<bool, E::Error> {
+        match name {
+            "." => self.render_escaped(encoder).map(|_| true),
+            _ => Ok(false)
+        }
+    }
+
+    /// Supports implicit iterator (`{{.}}`) to render the string inside a section
+    #[inline]
+    fn render_field_unescaped<E: Encoder>(
+        &self,
+        _hash: u64,
+        name: &str,
+        encoder: &mut E,
+    ) -> Result<bool, E::Error> {
+        match name {
+            "." => self.render_unescaped(encoder).map(|_| true),
+            _ => Ok(false)
+        }
+    }
+
+    /// Supports implicit iterator (`{{.}}`) to render the string within a section
+    #[inline]
+    fn render_section<C, E>(&self, section: Section<C>, encoder: &mut E) -> Result<(), E::Error>
+    where
+        C: ContentSequence,
+        E: Encoder,
+    {
+        if self.is_truthy() {
+            section.with(self).render(encoder)
+        } else {
+            Ok(())
+        }
+    }
+
+    /// Theoretically supports implicit iterator inverse (`{{^.}}fallback{{/.}}`)
+    /// to render a fallback if the string is empty within a section.
+    ///
+    /// *NOTE*: if the item is not [`truthy`](Content::is_truthy)
+    /// most sequences won't display the section at all,
+    /// making this syntax unusable (bar custom implementations of `Content`).
+    fn render_field_inverse<C, E>(
+        &self,
+        _hash: u64,
+        name: &str,
+        section: Section<C>,
+        encoder: &mut E,
+    ) -> Result<bool, E::Error>
+    where
+        C: ContentSequence,
+        E: Encoder,
+    {
+        match name {
+            "." => self.render_inverse(section, encoder).map(|_| true),
+            _ => Ok(false),
+        }
+    }
 }
 
 impl Content for String {
@@ -203,6 +268,71 @@ impl Content for String {
     #[inline]
     fn render_unescaped<E: Encoder>(&self, encoder: &mut E) -> Result<(), E::Error> {
         encoder.write_unescaped(self)
+    }
+
+    /// Supports implicit iterator (`{{.}}`) to render the string inside a section
+    #[inline]
+    fn render_field_escaped<E: Encoder>(
+        &self,
+        _hash: u64,
+        name: &str,
+        encoder: &mut E,
+    ) -> Result<bool, E::Error> {
+        match name {
+            "." => self.render_escaped(encoder).map(|_| true),
+            _ => Ok(false)
+        }
+    }
+
+    /// Supports implicit iterator (`{{.}}`) to render the string inside a section
+    #[inline]
+    fn render_field_unescaped<E: Encoder>(
+        &self,
+        _hash: u64,
+        name: &str,
+        encoder: &mut E,
+    ) -> Result<bool, E::Error> {
+        match name {
+            "." => self.render_unescaped(encoder).map(|_| true),
+            _ => Ok(false)
+        }
+    }
+
+    /// Supports implicit iterator (`{{.}}`) to render the string inside a section
+    #[inline]
+    fn render_section<C, E>(&self, section: Section<C>, encoder: &mut E) -> Result<(), E::Error>
+    where
+        C: ContentSequence,
+        E: Encoder,
+    {
+        if self.is_truthy() {
+            section.with(self).render(encoder)
+        } else {
+            Ok(())
+        }
+    }
+
+    /// Theoretically supports implicit iterator inverse (`{{^.}}fallback{{/.}}`)
+    /// to render a fallback if the string is empty within a section.
+    ///
+    /// *NOTE*: if the item is not [`truthy`](Content::is_truthy)
+    /// most sequences won't display the section at all,
+    /// making this syntax unusable (bar custom implementations of `Content`).
+    fn render_field_inverse<C, E>(
+        &self,
+        _hash: u64,
+        name: &str,
+        section: Section<C>,
+        encoder: &mut E,
+    ) -> Result<bool, E::Error>
+    where
+        C: ContentSequence,
+        E: Encoder,
+    {
+        match name {
+            "." => self.render_inverse(section, encoder).map(|_| true),
+            _ => Ok(false),
+        }
     }
 }
 
@@ -406,7 +536,6 @@ impl<T: Content> Content for Vec<T> {
         for item in self.iter() {
             item.render_section(section, encoder)?;
         }
-
         Ok(())
     }
 }
