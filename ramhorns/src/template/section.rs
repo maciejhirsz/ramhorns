@@ -8,7 +8,7 @@ use crate::encoding::Encoder;
 use crate::template::Indexed;
 use crate::traits::{Combine, ContentSequence};
 use crate::Content;
-use std::ops::Range;
+use core::ops::Range;
 
 /// A section of a `Template` that can be rendered individually, usually delimited by
 /// `{{#section}} ... {{/section}}` tags.

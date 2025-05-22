@@ -69,13 +69,24 @@
 //!                       </article>");
 //! ```
 
+#![no_std]
 #![warn(missing_docs)]
-use std::collections::HashMap;
-use std::fmt;
-use std::hash::BuildHasher;
+#![cfg_attr(doc, feature(doc_auto_cfg))]
+
+extern crate alloc;
+
+#[cfg(feature = "std")]
+extern crate std;
+
+use alloc::fmt;
+use alloc::string::ToString;
+use core::hash::BuildHasher;
+use hashbrown::hash_map::HashMap;
+#[cfg(feature = "std")]
 use std::path::{Path, PathBuf};
 
 use beef::Cow;
+#[cfg(feature = "std")]
 use std::io::ErrorKind;
 
 mod content;
@@ -100,17 +111,20 @@ pub use ramhorns_derive::Content;
 ///
 /// For faster or DOS-resistant hashes, it is recommended to use
 /// [aHash](https://docs.rs/ahash/latest/ahash/) `RandomState` as hasher.
+#[cfg(feature = "std")]
 pub struct Ramhorns<H = fnv::FnvBuildHasher> {
     partials: HashMap<Cow<'static, str>, Template<'static>, H>,
     dir: PathBuf,
 }
 
+#[cfg(feature = "std")]
 impl<H> fmt::Debug for Ramhorns<H> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Ramhorns").field("dir", &self.dir).finish()
     }
 }
 
+#[cfg(feature = "std")]
 impl<H: BuildHasher + Default> Ramhorns<H> {
     /// Loads all the `.html` files as templates from the given folder, making them
     /// accessible via their path, joining partials as required. If a custom
@@ -255,6 +269,7 @@ pub(crate) trait Partials<'tpl> {
     fn get_partial(&mut self, name: &'tpl str) -> Result<&Template<'tpl>, Error>;
 }
 
+#[cfg(feature = "std")]
 impl<H: BuildHasher + Default> Partials<'static> for Ramhorns<H> {
     fn get_partial(&mut self, name: &'static str) -> Result<&Template<'static>, Error> {
         if !self.partials.contains_key(name) {

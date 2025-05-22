@@ -7,7 +7,7 @@ repository = "https://github.com/maciejhirsz/ramhorns"
 edition = "2018"
 
 [dev-dependencies]
-ramhorns = { path = "../ramhorns" }
+ramhorns = { path = "../ramhorns", features = ["std"] }
 askama = "0.12"
 handlebars = "5"
 serde = "1.0"

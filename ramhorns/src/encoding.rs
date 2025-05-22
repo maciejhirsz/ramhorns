@@ -5,9 +5,11 @@
 //! Utilities dealing with writing the bits of a template or data to the output and
 //! escaping special HTML characters.
 
-use std::fmt;
+use core::fmt;
+#[cfg(feature = "std")]
 use std::io;
 
+use alloc::string::String;
 #[cfg(feature = "pulldown-cmark")]
 use pulldown_cmark::{html, Event, Parser};
 
@@ -75,10 +77,12 @@ impl<'a> fmt::Write for EscapingStringEncoder<'a> {
 
 /// Encoder wrapper around io::Write. We can't implement `Encoder` on a generic here,
 /// because we're implementing it directly for `String`.
+#[cfg(feature = "std")]
 pub(crate) struct EscapingIOEncoder<W: io::Write> {
     inner: W,
 }
 
+#[cfg(feature = "std")]
 impl<W: io::Write> EscapingIOEncoder<W> {
     #[inline]
     pub fn new(inner: W) -> Self {
@@ -111,6 +115,7 @@ impl<W: io::Write> EscapingIOEncoder<W> {
 
 // Additionally we implement `io::Write` for it directly. This allows us to use
 // the `write!` macro for formatting without allocations.
+#[cfg(feature = "std")]
 impl<W: io::Write> io::Write for EscapingIOEncoder<W> {
     #[inline]
     fn write(&mut self, part: &[u8]) -> io::Result<usize> {
@@ -128,6 +133,7 @@ impl<W: io::Write> io::Write for EscapingIOEncoder<W> {
     }
 }
 
+#[cfg(feature = "std")]
 impl<W: io::Write> Encoder for EscapingIOEncoder<W> {
     type Error = io::Error;
 
@@ -195,7 +201,7 @@ impl Encoder for String {
 
     #[inline]
     fn format_unescaped<D: fmt::Display>(&mut self, display: D) -> Result<(), Self::Error> {
-        use std::fmt::Write;
+        use core::fmt::Write;
 
         // Never fails for a string
         let _ = write!(self, "{}", display);
@@ -205,7 +211,7 @@ impl Encoder for String {
 
     #[inline]
     fn format_escaped<D: fmt::Display>(&mut self, display: D) -> Result<(), Self::Error> {
-        use std::fmt::Write;
+        use core::fmt::Write;
 
         // Never fails for a string
         let _ = write!(EscapingStringEncoder(self), "{}", display);

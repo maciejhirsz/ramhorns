@@ -2,16 +2,23 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-use std::fmt;
+use alloc::fmt;
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::hash::{Hash, Hasher};
+#[cfg(feature = "std")]
 use std::fs::File;
-use std::hash::{Hash, Hasher};
+#[cfg(feature = "std")]
 use std::io;
+#[cfg(feature = "std")]
 use std::path::Path;
 
 use beef::Cow;
 use fnv::FnvHasher;
 
-use crate::encoding::{Encoder, EscapingIOEncoder};
+use crate::encoding::Encoder;
+#[cfg(feature = "std")]
+use crate::encoding::EscapingIOEncoder;
 use crate::Partials;
 use crate::{Content, Error};
 
@@ -102,6 +109,7 @@ impl<'tpl> Template<'tpl> {
     }
 
     /// Render this `Template` with a given `Content` to a writer.
+    #[cfg(feature = "std")]
     pub fn render_to_writer<W, C>(&self, writer: &mut W, content: &C) -> io::Result<()>
     where
         W: io::Write,
@@ -112,6 +120,7 @@ impl<'tpl> Template<'tpl> {
     }
 
     /// Render this `Template` with a given `Content` to a file.
+    #[cfg(feature = "std")]
     pub fn render_to_file<P, C>(&self, path: P, content: &C) -> io::Result<()>
     where
         P: AsRef<Path>,

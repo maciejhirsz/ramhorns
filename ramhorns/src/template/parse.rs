@@ -2,10 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-use arrayvec::ArrayVec;
-use logos::Logos;
 #[cfg(feature = "indexes")]
-use std::convert::TryFrom;
+use alloc::string::ToString;
+use arrayvec::ArrayVec;
+#[cfg(feature = "indexes")]
+use core::convert::TryFrom;
+use logos::Logos;
 
 use super::{hash_name, Block, Error, Template};
 use crate::Partials;

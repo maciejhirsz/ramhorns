@@ -12,18 +12,20 @@ keywords = ["html", "template", "mustache"]
 categories = ["template-engine"]
 
 [dependencies]
-arrayvec = "0.7.4"
+arrayvec = { version = "0.7.4", default-features = false }
 beef = "0.5.2"
-fnv = "1.0"
+fnv = { version = "1.0", default-features = false }
 pulldown-cmark = { version = "0.12", default-features = false, features = ["html"], optional = true }
 ramhorns-derive = { version = "1.0.1", path = "../ramhorns-derive", optional = true }
-logos = "0.14.0"
+logos = { version = "0.14.0", features = [ "export_derive" ], default-features = false }
+hashbrown = "0.15.3"
 
 [dev-dependencies]
 pretty_assertions = "1.4"
 
 [features]
-default = ["export_derive", "pulldown-cmark"]
+default = ["export_derive", "pulldown-cmark", "std"]
+std = []
 indexes = []
 
 # Re-exports the `Context` derive macro, so that end user only needs to

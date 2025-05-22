@@ -2,12 +2,18 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-use std::{error, fmt, io};
+use alloc::boxed::Box;
+#[cfg(feature = "indexes")]
+use alloc::string::String;
+use core::fmt;
+#[cfg(feature = "std")]
+use std::{error, io};
 
 /// Error type used that can be emitted during template parsing.
 #[derive(Debug)]
 pub enum Error {
     /// There was an error with the IO (only happens when parsing a file)
+    #[cfg(feature = "std")]
     Io(io::Error),
 
     /// Stack overflow when parsing nested sections
@@ -38,8 +44,10 @@ pub enum Error {
     IndexParse(String),
 }
 
+#[cfg(feature = "std")]
 impl error::Error for Error {}
 
+#[cfg(feature = "std")]
 impl From<io::Error> for Error {
     fn from(err: io::Error) -> Self {
         Error::Io(err)
@@ -55,6 +63,7 @@ impl<T> From<arrayvec::CapacityError<T>> for Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
+            #[cfg(feature = "std")]
             Error::Io(err) => err.fmt(f),
             Error::StackOverflow => write!(
                 f,
@@ -84,6 +93,8 @@ impl fmt::Display for Error {
 
 #[cfg(test)]
 mod test {
+    use alloc::string::ToString;
+
     use super::*;
 
     #[test]
