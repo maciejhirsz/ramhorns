@@ -8,11 +8,19 @@ use crate::template::Indexed;
 use crate::template::{Section, Template};
 use crate::traits::ContentSequence;
 
+use alloc::borrow::{Borrow, Cow, ToOwned};
+use alloc::collections::BTreeMap;
+use alloc::string::String;
+use alloc::vec::Vec;
 use arrayvec::ArrayVec;
-use std::borrow::{Borrow, Cow, ToOwned};
-use std::collections::{BTreeMap, HashMap};
-use std::hash::{BuildHasher, Hash};
-use std::ops::Deref;
+use core::hash::{BuildHasher, Hash};
+use core::ops::Deref;
+
+// TODO: find an easy solution to support both
+#[cfg(not(feature = "std"))]
+use hashbrown::hash_map::HashMap;
+#[cfg(feature = "std")]
+use std::collections::HashMap;
 
 /// Trait allowing the rendering to quickly access data stored in the type that
 /// implements it. You needn't worry about implementing it, in virtually all
@@ -854,7 +862,7 @@ macro_rules! impl_pointer_types {
     }
 }
 
-impl_pointer_types!(&T, Box<T>, std::rc::Rc<T>, std::sync::Arc<T>, Cow<'_, T>: ToOwned, beef::Cow<'_, [T]>: Clone);
+impl_pointer_types!(&T, alloc::boxed::Box<T>, alloc::rc::Rc<T>, alloc::sync::Arc<T>, Cow<'_, T>: ToOwned, beef::Cow<'_, [T]>: Clone);
 
 #[cfg(target_pointer_width = "64")]
 impl_pointer_types!(beef::lean::Cow<'_, [T]>: Clone);
