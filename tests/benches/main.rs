@@ -5,6 +5,7 @@ use askama::Template;
 use ramhorns::Content;
 use serde_derive::Serialize;
 use test::{black_box, Bencher};
+use yarte::Template as YarteTemplate;
 
 static PARSE: &str = "\
     <html>\
@@ -37,6 +38,13 @@ const RENDERED_BYTES: u64 =
     ext = "html"
 )]
 struct Post<'a> {
+    title: &'a str,
+    body: &'a str,
+}
+
+#[derive(YarteTemplate)]
+#[template(src = "<title>{{title}}</title><h1>{{ title }}</h1><div>{{{body}}}</div>")]
+struct YartePost<'a> {
     title: &'a str,
     body: &'a str,
 }
@@ -127,6 +135,17 @@ fn e_simple_handlebars(b: &mut Bencher) {
     b.bytes = RENDERED_BYTES;
 
     b.iter(|| black_box(handlebars.render("t1", &post)));
+}
+
+#[bench]
+fn f_simple_yarte(b: &mut Bencher) {
+    let post = YartePost {
+        title: POST.title,
+        body: POST.body,
+    };
+    b.bytes = RENDERED_BYTES;
+
+    b.iter(|| black_box(post.call().unwrap()));
 }
 
 #[bench]
