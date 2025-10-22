@@ -15,6 +15,7 @@ serde_derive = "1.0"
 mustache = "0.9"
 tera = "1.2.0"
 ahash = "0.8"
+yarte = "0.15"
 
 [features]
 indexes = ["ramhorns/indexes"]
